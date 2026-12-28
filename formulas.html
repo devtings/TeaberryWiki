@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formulas - Teaberry Wiki</title><meta name="description" content="Formulas How the game turns stats into damage. Every function on this page was ported from the game code and compared with the game&#39;s own functions on 72,0"><meta name="theme-color" content="#17162a"><link rel="icon" href="assets/theme/berry.png"><link rel="stylesheet" href="assets/style.css"></head>
+<body data-root=""><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html">Teaberry Wiki</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button><div class="search"><input id="search" type="search" placeholder="Search the wiki  ( / )" autocomplete="off" aria-label="Search the wiki"><div class="results" role="listbox"></div></div><nav id="nav" aria-label="Main"><details class="grp"><summary>Database</summary><div class="menu"><a href="monsters/index.html">Monsters</a><a href="items/index.html">Items</a><a href="maps/index.html">Maps</a><a href="npcs/index.html">NPCs</a><a href="quests/index.html">Quests</a><a href="crafting.html">Crafting</a><a href="catalysts.html">Catalysts</a><a href="fishing.html">Fishing</a><a href="gathering.html">Fishing & mining</a><a href="sets.html">Item sets</a><a href="pets.html">Pets & eggs</a><a href="housing.html">Housing</a><a href="achievements.html">Achievements & medals</a></div></details><details class="grp"><summary>Characters</summary><div class="menu"><a href="classes.html">Classes & jobs</a><a href="skills/index.html">Skills</a><a href="passives.html">Passive tree</a><a href="runes.html">Runes</a><a href="elements.html">Elements</a><a href="enhancing.html">Enhancing & rarity</a><a href="guild.html">Guilds</a><a href="wardrobe.html">Wardrobe</a></div></details><details class="grp"><summary>Guides</summary><div class="menu"><a href="training.html">Training guide</a><a href="profit.html">Profit guide</a><a href="spawns.html">Spawn density</a><a href="challenges.html">Dojo, party quests & expeditions</a><a href="daily.html">Daily blessings & challenges</a><a href="events.html">Events</a><a href="gacha.html">Capsule machine</a></div></details><details class="grp current"><summary>Tools</summary><div class="menu"><a href="calculator.html">Damage calculator</a><a href="bis.html">Best in slot</a><a href="formulas.html" aria-current="page">Formulas</a></div></details><a class="top" href="whatsnew.html">What's new</a></nav></header>
+<main id="main"><h1>Formulas</h1>
+<p class="muted">How the game turns stats into damage. Every function on this page was ported from the game code and compared with the game's own functions on 72,000 random inputs, with no differences. Try them in the <a href="calculator.html">damage calculator</a>. Sources in the game code: 002_teaberry-modules.js (stat model, damage range, crit), 082_player.js (hit chance, attack speed, cooldowns, stat totals), 087_game.js (hit pipeline, monster contact damage), 029_data_element-data..js (elements).</p>
+<p>The game uses four stats for combat: <b>STR</b>, <b>WIS</b>, <b>AGI</b> and <b>VIT</b>. Older item data still calls WIS "INT", AGI "LUK" and VIT "DEX"; the game adds them together, so they count as the same stat. Your class does not change the damage formula: every class uses STR for physical damage and WIS for magical damage.</p>
+<h2 id="stats">Stats</h2><div class="tbl"><div class="scroll"><table><thead><tr><th>Stat</th><th>Effect</th><th>Formula</th></tr></thead><tbody><tr><td>VIT</td><td>Max HP</td><td>HP = 10 per point up to 300 VIT, then 5 per point</td></tr><tr><td>VIT</td><td>Defense</td><td>1 defense per 25 VIT</td></tr><tr><td>VIT</td><td>HP and defense bonus</td><td>+0.14% per invested point (0.07% after 275 points). Only points you invested count, not gear.</td></tr><tr><td>WIS</td><td>Max MP</td><td>0.75 MP per point</td></tr><tr><td>WIS</td><td>MP cost and skill cooldowns</td><td>Both are multiplied by (1 - 0.04% x WIS), capped at 25% off</td></tr><tr><td>WIS</td><td>Magical damage</td><td>See damage below</td></tr><tr><td>STR</td><td>Accuracy</td><td>1 accuracy per 50 STR</td></tr><tr><td>STR</td><td>Physical damage</td><td>See damage below</td></tr><tr><td>AGI</td><td>Avoidability</td><td>1 per 50 AGI, then +0.17% per invested point (half after 250)</td></tr><tr><td>AGI</td><td>Attack speed</td><td>+0.06% per invested point (half after 250). Only points you invested count here.</td></tr><tr><td>AGI on gear</td><td>Attack speed</td><td>+0.015% per point of AGI printed on your worn items (half after 250). Added in the December 2026 update. Set bonuses do not count.</td></tr><tr><td>AGI</td><td>Crit chance</td><td>+1% per 60 AGI (gear AGI counts)</td></tr></tbody></table></div></div>
+<h2 id="damage-of-one-hit">Damage of one hit</h2><p>Pick physical or magical (the skill or weapon decides). Physical uses STR as the main stat and a quarter of WIS; magical is the other way round.</p>
+<div class="formula">pool (physical) = STR + 0.25 x WIS         pool (magical) = WIS + 0.25 x STR
+base = pool x 0.65
+stat bonus = 0.18% x STR  (physical)  or  0.18% x WIS  (magical)
+min = floor((base x 0.9 + 1.3 x flat attack) x (1 + attack%) x (1 + type attack%) x (1 + stat bonus))
+max = same with base x 1.1
+flat attack = attack from gear and buffs, plus the type-specific attack</div>
+<p>Each hit rolls a random value between min and max. Then these modifiers are applied, in this order:</p>
+<ol>
+<li>Skill multiplier (for example 1.2 for Power Strike level 1), then range scaling and rune extra hits (half damage).</li>
+<li>Elemental damage % and Elemental Surge, but only for skills with an element.</li>
+<li>Level penalty (below).</li>
+<li>Keystone procs: Worldbreaker (10% chance, x1.5), Stormweaver (x1.5 per charge), Void Sovereign (x2 every 10 s).</li>
+<li>Boss damage % (only against bosses), then daily buff boss damage.</li>
+<li>Low HP effects: Berserker (x1.15 under half HP), Last Stand (up to x1.25 as HP drops).</li>
+<li>Critical hit (below).</li>
+<li>Class mechanics such as Lacerate stacks, then Frost Slow and Dark Mark vulnerability on the target.</li>
+<li>Element weakness or resistance (below).</li>
+<li>Shadow Partner adds a second copy as a separate bonus hit.</li>
+</ol>
+<p>Monsters have no defense stat, so nothing is subtracted from your damage.</p>
+<h2 id="critical-hits">Critical hits</h2><div class="formula">raw crit chance = 5% + AGI / 60 + gear crit chance
+crit chance = min(raw, 30) + 0.3 x (raw - 30 if above 30), capped at 60%
+crit multiplier = random between min and max
+min multiplier = 1.5 + min crit bonus%/100 + min(0.3, 0.002 x (raw - 30))
+max multiplier = 2.5 + max crit bonus%/100</div>
+<p>Against monsters with crit resistance: chance = max(5%, crit chance - max(0, resistance - your crit penetration)). Crit resistance is listed on the monster page where it exists.</p>
+<h2 id="level-penalty-and-elements">Level penalty and elements</h2><div class="formula">If monster level is more than 5 above yours:
+penalty = min(85%, 4% x (level difference - 5))      (Worldbreaker keystone: penalty x 0.7)
+damage x (1 - penalty)
+
+Element weakness: x1.25      Element resistance: x0.75      otherwise x1</div>
+<h2 id="hit-chance">Hit chance</h2><p>Your attacks can miss. Two limits apply and the lower one is used.</p>
+<div class="formula">level limit (only when the monster is above you), n = levels above you:
+  penalty = 4% x n for n up to 10; 40% + 2.5% x (n - 10) up to 20; then 65% + 1.5% x (n - 20)
+  bosses add 1% x n more.   hit chance = 100% - penalty
+accuracy limit (only when the monster has a required accuracy):
+  r = your accuracy / required accuracy
+  hit chance = 100 x r^1.5 / (r^1.5 + 0.1)
+Never below 5%, unless the monster is 10 or more levels above you.
+Your accuracy = 3 + gear accuracy + STR / 50 + your level</div>
+<p>Monsters hitting you work differently:</p>
+<div class="formula">level limit = max(5%, 100% - 4% x levels you are above the monster)
+avoid limit: r = monster accuracy / your avoidability;  100 x r^1.8 / (r^1.8 + 0.14), between 5% and 95%
+hit chance = the lower of the two
+Your avoidability = (3 + gear avoidability + your level + AGI / 50) x (1 + AGI bonus%)</div>
+<h2 id="damage-you-take">Damage you take</h2><div class="formula">reduction = defense / (defense + 40 + 3 x monster level), at most 75%
+damage = max(1, floor(monster damage x (1 - reduction)))
+a single touch can never exceed 35% of your max HP (Dojo bosses ignore this cap)
+buff damage reduction % is applied after that</div>
+<p>After a hit you are invincible for 1.5 seconds.</p>
+<h2 id="attack-speed-and-cooldowns">Attack speed and cooldowns</h2><div class="formula">attack speed % = AGI part + gear AGI part + buffs + set bonuses + passive keystones (all added)
+gear AGI part = 0.015 x gear AGI up to 250, then 0.0075 per point (item stats only, no set bonuses)
+basic attack cooldown = max(100 ms, floor(500 x (1 - speed% / 100)))</div>
+<p>Skills with no cooldown of their own use the basic attack cooldown, so attack speed makes them faster too. Skills with their own cooldown keep it (only WIS shortens it), but you can still cast different skills closer together. Before any cast, the game checks that the shared cooldown has passed and that the skill's own cooldown has passed. Channelled skills, charge skills and deployables have their own limits on how far attack speed can shorten them.</p>
+<h2 id="experience">Experience</h2><p>Experience needed for each level grows by 30% per level up to 30, 22% up to 60, 15% up to 80, 12% up to 120 and 10% after that, starting from 100 at level 2.</p><div class="tbl"><div class="scroll"><table><thead><tr><th>Level</th><th>EXP to next level</th></tr></thead><tbody><tr><td>10</td><td>1,050</td></tr><tr><td>20</td><td>14,461</td></tr><tr><td>30</td><td>199,336</td></tr><tr><td>40</td><td>1,456,059</td></tr><tr><td>50</td><td>10,635,961</td></tr><tr><td>60</td><td>77,691,755</td></tr><tr><td>80</td><td>1,271,544,953</td></tr><tr><td>100</td><td>12,265,695,258</td></tr><tr><td>120</td><td>118,318,491,402</td></tr><tr><td>150</td><td>2,064,586,952,249</td></tr></tbody></table></div></div>
+<h2 id="what-is-not-covered">What is not covered</h2><ul>
+<li>Server checks. The game sends damage to the server for monsters it controls. The client defines a damage ceiling (base x skill multiplier x 7 x 12 x 2) but the server code is not in the data, so any limit it applies is unknown.</li>
+<li>Rune bonuses, pet effects, enchantment and every individual keystone. Only the ones in the list above are included.</li>
+<li>Damage over time (bleeds, poison pools) and monster special attacks, which each have their own numbers.</li>
+<li>The Unity port is not used for any of this and may differ.</li>
+</ul></main><footer><p>Generated from the game's own data (game build Dec 24, 2026 22:04 UTC, version 0.8.254). Drop rates are base rates, before any bonuses.</p><p><a href="whatsnew.html">What's new</a> &middot; <a href="formulas.html">Formulas</a> &middot; <a href="calculator.html">Calculator</a></p></footer><script src="assets/search.js"></script><script src="assets/app.js"></script></body></html>

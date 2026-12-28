@@ -1,0 +1,163 @@
+/* Styled after teaberry.io: dark pixel UI, the game's own font, 9-slice window/slot/button frames. Palette and frame sizes taken from the site's landing.css. */
+@font-face{font-family:'Ari9500';src:url('theme/ari-w9500.ttf') format('truetype');font-weight:normal;font-display:block}
+@font-face{font-family:'Ari9500';src:url('theme/ari-w9500-bold.ttf') format('truetype');font-weight:bold;font-display:block}
+@font-face{font-family:'Ari9500Display';src:url('theme/ari-w9500-display.ttf') format('truetype');font-display:block}
+:root{color-scheme:dark;--outline:#222034;--win-bg:#252337;--btn-bg:#3b3a4c;--title-bg:#3b3a4c;--slot-bg:#1d1c2d;--line:#6b6883;--page-bg:#17162a;--text:#ecebf5;--text-2:#b9b6cc;--text-dim:#8a87a3;--gold:#ffe27a;--green:#2ecc71;--red:#ff7b6b;
+ --frame-window:url('theme/ui_window_9slice_x2.png');--frame-title:url('theme/ui_titlebarstrip_9slice_x2.png');--frame-slot:url('theme/ui_slot_9slice_x2.png');--btn-up:url('theme/ui_button_up_x2.png');--btn-down:url('theme/ui_button_down_x2.png');
+ --clip-window:polygon(10px 0,calc(100% - 10px) 0,calc(100% - 10px) 2px,calc(100% - 6px) 2px,calc(100% - 6px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 6px,calc(100% - 2px) 6px,calc(100% - 2px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 2px) calc(100% - 10px),calc(100% - 2px) calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),calc(100% - 6px) calc(100% - 4px),calc(100% - 6px) calc(100% - 2px),calc(100% - 10px) calc(100% - 2px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 2px),6px calc(100% - 2px),6px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 10px),0 calc(100% - 10px),0 10px,2px 10px,2px 6px,4px 6px,4px 4px,6px 4px,6px 2px,10px 2px);
+ --clip-btn:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px),0 4px,2px 4px,2px 2px,4px 2px);
+ --clip-slot:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px);
+ /* names the rest of the wiki already uses */
+ --bg:var(--page-bg);--card:var(--slot-bg);--ink:var(--text);--muted:var(--text-2);--accent:var(--gold)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--page-bg);color:var(--text);font:16px/1.5 'Ari9500',ui-monospace,monospace;-webkit-font-smoothing:none;font-smooth:never}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+::selection{background:#5d4c2a;color:var(--gold)}
+
+/* top bar */
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#000;padding:6px 12px;z-index:50}.skip:focus{left:8px;top:8px}
+header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px;background:rgba(23,22,42,.97);border-bottom:4px solid var(--outline);box-shadow:0 2px 0 var(--btn-bg)}
+header .brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font:20px/1 'Ari9500Display','Ari9500',monospace;letter-spacing:2px;text-transform:uppercase;flex:none}
+header .brand:hover{text-decoration:none;color:var(--gold)}
+header .brand::before{content:'';width:24px;height:24px;background:url('theme/berry.png') 0 0/24px 24px no-repeat;image-rendering:pixelated;flex:none}
+.menu-btn{display:none}
+header nav{display:flex;align-items:center;gap:2px 4px;order:2;flex:1 1 auto;position:relative;margin-left:8px}
+header nav>a.top,header nav summary{display:block;padding:4px 12px;color:var(--text-2);font-size:15px;cursor:pointer;list-style:none;user-select:none;border-bottom:2px solid transparent}
+header nav summary::-webkit-details-marker{display:none}
+header nav summary::after{content:' \25BE';font-size:11px;color:var(--text-dim)}
+header nav>a.top:hover,header nav summary:hover,header nav details[open]>summary{color:var(--gold);text-decoration:none;background:rgba(255,255,255,.05)}
+header nav details.current>summary,header nav>a[aria-current]{color:var(--gold);border-bottom-color:var(--gold)}
+header nav details{position:relative}
+header .menu{position:absolute;left:0;top:calc(100% + 6px);min-width:250px;display:grid;padding:6px;background:var(--win-bg);border:4px solid var(--outline);box-shadow:0 0 0 2px var(--line),0 8px 0 rgba(0,0,0,.35)}
+header .menu a{padding:5px 10px;color:var(--text)}header .menu a:hover{background:rgba(255,255,255,.07);color:var(--gold);text-decoration:none}header .menu a[aria-current]{color:var(--gold)}
+.search{position:relative;margin-left:auto;order:3;width:300px;max-width:100%}.search input[type=search]{width:100%}
+/* search results dropdown */
+.results{position:absolute;right:0;top:calc(100% + 4px);width:360px;max-width:92vw;max-height:60vh;overflow:auto;background:var(--win-bg);border:4px solid var(--outline);box-shadow:0 0 0 2px var(--line),0 6px 0 rgba(0,0,0,.35);z-index:40}
+.results:empty{display:none}.results a{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;color:var(--text)}.results a:hover,.results a.on{background:rgba(255,255,255,.09);text-decoration:none;color:var(--gold)}.results small{color:var(--text-dim);white-space:nowrap}.results .none{padding:8px 10px;color:var(--text-dim)}
+.search.big{order:0;width:min(560px,100%);margin:16px auto 6px;text-align:left}.search.big .results{left:0;right:0;width:auto;max-width:none}
+
+
+/* page frame: the whole page body sits in a game-style window */
+main{max-width:1120px;margin:28px auto;padding:12px 18px 20px;background:var(--win-bg);border:12px solid transparent;border-image:var(--frame-window) 12 fill stretch;clip-path:var(--clip-window)}
+h1{margin:0 0 6px;font:28px/1.2 'Ari9500Display','Ari9500',monospace;letter-spacing:1px;color:var(--text);text-shadow:0 2px 0 var(--outline)}
+h2{margin:26px 0 10px;padding:3px 10px;background:var(--title-bg);border:6px solid transparent;border-image:var(--frame-title) 6 fill stretch;clip-path:var(--clip-slot);font:20px/1.3 'Ari9500Display','Ari9500',monospace;letter-spacing:1px;color:var(--text);text-shadow:0 1px 0 var(--outline)}
+h3{margin:18px 0 6px;font:18px/1.3 'Ari9500Display','Ari9500',monospace;color:var(--gold)}
+p,li{color:var(--text)}ul,ol{padding-left:22px}li{margin:2px 0}
+.muted{color:var(--text-2)}small{font-size:13px}
+code{font:14px 'Ari9500',monospace;background:var(--slot-bg);color:var(--gold);padding:1px 5px}
+hr{border:0;border-top:2px solid var(--btn-bg)}
+footer{max-width:1120px;margin:0 auto;padding:4px 16px 40px;color:var(--text-dim);font-size:13px;text-align:center}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--slot-bg);font-size:14px}
+th,td{border:2px solid var(--outline);padding:5px 10px;text-align:left;vertical-align:middle}
+thead th,tr:first-child>th:first-child:not(:only-child){background:var(--title-bg)}
+thead th{color:var(--text);font-weight:bold;letter-spacing:.5px}
+tbody tr:hover td,tbody tr:hover th{background:rgba(255,255,255,.04)}
+table.sortable th{cursor:pointer;user-select:none}table.sortable th:hover{color:var(--gold)}
+th{background:var(--slot-bg);color:var(--text-2);font-weight:normal}
+thead th{background:var(--title-bg)}
+tr.flash td{background:rgba(255,226,122,.28)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 18px;margin:12px 0;padding:8px 12px;background:var(--slot-bg);border:2px solid var(--outline)}dt{color:var(--text-dim)}dd{margin:0}
+
+/* controls: slot-framed inputs, bevelled buttons */
+input,select{font:16px/1.8 'Ari9500',monospace;color:var(--text);background:var(--slot-bg);border:8px solid transparent;border-image:var(--frame-slot) 8 stretch;clip-path:var(--clip-slot);padding:0 4px;outline:none;max-width:100%}
+input[type=search],input[type=text]{width:260px}
+input:focus,select:focus{filter:brightness(1.25)}
+input[type=checkbox]{border:0;clip-path:none;padding:0;accent-color:#c89c4a;width:16px;height:16px;vertical-align:middle}
+select{padding-right:2px}option{background:var(--slot-bg);color:var(--text)}
+button,.px-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:bold 14px/1.4 'Ari9500',monospace;letter-spacing:1px;color:var(--text);text-shadow:0 1px 1px rgba(0,0,0,.35);background:var(--btn-bg);border:10px solid transparent;border-image:var(--btn-up) 10 fill stretch;clip-path:var(--clip-btn);padding:0 10px;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:active{border-image:var(--btn-down) 10 fill stretch;filter:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.sprite{display:inline-block;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}img.art{max-width:100%;vertical-align:middle;image-rendering:pixelated}
+
+/* home cards = hero cards on the site */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:16px}
+.cards a{display:block;background:var(--slot-bg);border:8px solid transparent;border-image:var(--frame-slot) 8 stretch;clip-path:var(--clip-slot);padding:8px 10px;color:var(--text);text-align:center}
+.cards a:hover{filter:brightness(1.15);text-decoration:none;color:var(--gold)}
+.cards b{display:block;font:32px/1.1 'Ari9500Display','Ari9500',monospace;color:var(--gold)}
+
+/* map and passive tree viewers */
+.mapview{border:4px solid var(--outline);box-shadow:0 0 0 2px var(--btn-bg);overflow:auto;background:var(--slot-bg)}.mapview svg{display:block;min-width:600px;width:100%;height:auto;max-height:80vh}
+.ptools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}.ptools input[type=search]{width:320px}
+.ptree{border:4px solid var(--outline);box-shadow:0 0 0 2px var(--btn-bg);background:var(--slot-bg);overflow:auto;height:70vh}.ptree svg{display:block;width:100%;height:auto}
+.ptree .edge{stroke:#4a4860;stroke-width:3}.ptree circle{fill:var(--slot-bg);stroke:var(--text-dim);stroke-width:3;cursor:pointer}
+.ptree .keystone{stroke:var(--red);stroke-width:5}.ptree .notable{stroke:#6fb7ff;stroke-width:4}.ptree .epic{stroke:#ffb347;stroke-width:6}.ptree .start{fill:var(--text-dim)}
+.ptree.filtering circle{opacity:.18}.ptree.filtering circle.hit{opacity:1;fill:var(--gold);stroke:var(--text)}
+.ptree text{font-size:26px;fill:var(--text);text-anchor:middle;pointer-events:none;display:none;paint-order:stroke;stroke:var(--page-bg);stroke-width:6px}
+.ptree.filtering circle.hit+text{display:block}.ptree text.always{display:block}.ptree.filtering text.always{opacity:.25}.ptree.filtering circle.hit+text.always{opacity:1}
+
+/* formulas, calculator, best-in-slot */
+.formula{background:var(--slot-bg);border:2px solid var(--outline);border-left:4px solid var(--gold);padding:.5em .8em;margin:.6em 0;font-family:'Ari9500',monospace;font-size:14px;overflow-x:auto;white-space:pre-wrap;color:var(--text)}
+.calcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6em 1em;margin:1em 0}
+.calcgrid label{display:flex;flex-direction:column;font-size:13px;color:var(--text-2)}
+.calcgrid input,.calcgrid select{width:100%}
+.calcgrid label.row{flex-direction:row;align-items:center;gap:.5em;align-self:end}
+table.calc th{text-align:left;font-weight:normal;color:var(--text-2);width:16em}
+#customrow{display:contents}
+.r-common{color:var(--text-2)}.r-rare{color:#6fa8ff}.r-epic{color:#c48bff}.r-legendary{color:#ffb347}.r-mythic{color:#3ddbc4}.r-prismatic{color:#ff8fcf}.r-celestial{color:#fff4a8}
+
+
+/* breadcrumbs, tags, tools row, on-page list */
+.crumbs{margin:0 0 8px;font-size:13px;color:var(--text-dim)}.crumbs a{color:var(--text-2)}.crumbs a:hover{color:var(--gold)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.tag{display:inline-block;padding:0 8px;font-size:12px;line-height:20px;letter-spacing:.5px;text-transform:uppercase;color:var(--text);background:var(--btn-bg);border:2px solid var(--outline)}
+.tag.boss{background:#5a2a34;color:#ffb3a8}.tag.event{background:#2a4a3a;color:#a8f0c0}.tag.pet{background:#3a3560;color:#cfc4ff}.tag.rare{background:#5a4a1e;color:var(--gold)}.tag.class{background:#1f3a5a;color:#a8d4ff}
+.tbl .tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:8px 0 6px}.tbl .tools .filter{width:260px}.tbl .count{margin-left:auto;color:var(--text-dim);font-size:13px}
+.tbl .tools select{max-width:200px}
+.more{margin:10px auto 0;display:flex}
+th[aria-sort=ascending]::after{content:' \25B2';font-size:10px;color:var(--gold)}th[aria-sort=descending]::after{content:' \25BC';font-size:10px;color:var(--gold)}
+.scroll{max-width:100%}
+.fold{margin:6px 0;padding:6px 12px;background:var(--slot-bg);border:2px solid var(--outline)}.fold summary{cursor:pointer;color:var(--text-2)}.fold p{margin:6px 0 2px}
+.toc{margin:14px 0;padding:6px 12px;background:var(--slot-bg);border:2px solid var(--outline)}.toc summary{cursor:pointer;color:var(--text-2)}.toc[open] summary{margin-bottom:6px}
+.toc a{display:inline-block;margin:2px 14px 2px 0;font-size:14px}
+h2[id]{scroll-margin-top:110px}
+.lead{font-size:17px;color:var(--text-2);margin:2px 0 12px}
+.note{padding:8px 12px;margin:12px 0;background:var(--slot-bg);border:2px solid var(--outline);border-left:4px solid var(--gold);color:var(--text-2)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.panel{background:var(--slot-bg);border:2px solid var(--outline);padding:8px 12px}.panel h3{margin:2px 0 6px}
+.bar{display:inline-block;height:10px;background:var(--gold);vertical-align:middle;margin-right:6px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.hero .art{flex:none}
+
+/* home */
+.home-hero{padding:18px 4px 6px;text-align:center}
+.home-hero h1{font-size:36px;margin-bottom:4px}.home-hero p{margin:0 auto;max-width:640px;color:var(--text-2)}
+.bigsearch{display:block;width:min(520px,100%);margin:16px auto 6px;font-size:18px;line-height:2}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.statrow a{display:block;background:var(--slot-bg);border:8px solid transparent;border-image:var(--frame-slot) 8 stretch;clip-path:var(--clip-slot);padding:6px 8px;text-align:center;color:var(--text-2)}
+.statrow a:hover{filter:brightness(1.2);text-decoration:none;color:var(--gold)}
+.statrow b{display:block;font:26px/1.1 'Ari9500Display','Ari9500',monospace;color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tiles a{display:block;padding:10px 12px;background:var(--slot-bg);border:2px solid var(--outline);color:var(--text)}
+.tiles a:hover{border-color:var(--gold);text-decoration:none}.tiles b{display:block;color:var(--gold);font:18px/1.3 'Ari9500Display','Ari9500',monospace}.tiles span{color:var(--text-2);font-size:14px}
+.newlist{margin:0;padding:0;list-style:none}.newlist li{display:flex;gap:8px;align-items:center;margin:3px 0}
+
+@media(max-width:900px){
+ header nav>a.top,header nav summary{padding:4px 8px}
+}
+@media(max-width:760px){
+ .statrow{grid-template-columns:repeat(2,1fr)}
+ main{margin:10px 4px;padding:8px 8px 14px;border-width:10px}
+ header{padding:6px 10px;gap:6px 8px}
+ .brand{font-size:16px!important;letter-spacing:1px!important}
+ .menu-btn{display:inline-flex;order:1;margin-left:auto;min-height:32px}
+ .search{order:3;flex:1 1 100%;width:100%;margin-left:0}
+ header nav{display:none;order:4;flex:1 1 100%;flex-direction:column;align-items:stretch;gap:0;max-height:70vh;overflow:auto;padding-top:4px}
+ header nav.open{display:flex}
+ header nav>a.top,header nav summary{padding:9px 6px;border-bottom:1px solid var(--outline);font-size:16px}
+ header .menu{position:static;box-shadow:none;border:0;border-left:3px solid var(--btn-bg);margin:0 0 6px 6px;padding:2px 0 2px 6px;min-width:0;background:transparent}
+ header .menu a{padding:8px 8px}
+ .results{width:100%;max-width:100%;right:auto;left:0}
+ input[type=search],input[type=text],.tbl .tools .filter{width:100%}.tbl .tools select{flex:1 1 140px}.tbl .count{margin-left:0;width:100%}
+ h1{font-size:22px}.home-hero h1{font-size:26px}
+ .hero{gap:12px}
+ dl{grid-template-columns:1fr;gap:0 }dt{margin-top:6px}
+ th,td{padding:5px 7px}
+ .formula{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){.tiles a,.statrow a,.cards a{transition:border-color .12s,filter .12s}}
