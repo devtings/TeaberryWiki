@@ -91,6 +91,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .ptree text{font-size:26px;fill:var(--text);text-anchor:middle;pointer-events:none;display:none;paint-order:stroke;stroke:var(--page-bg);stroke-width:6px}
 .ptree.filtering circle.hit+text{display:block}.ptree text.always{display:block}.ptree.filtering text.always{opacity:.25}.ptree.filtering circle.hit+text.always{opacity:1}
 
+/* best DPS build highlight: allocated nodes and links stay bright, the rest fade */
+.ptree.build circle{opacity:.22}.ptree.build .edge{opacity:.3}.ptree.build circle.alloc{opacity:1;fill:var(--gold)}.ptree.build .edge.alloc{opacity:1;stroke:var(--gold);stroke-width:7}
+.ptree.build text.always{opacity:.25}.ptree.build text.alloc{display:block;opacity:1}
+.ptree.build.filtering circle.hit{opacity:1;stroke:var(--text)}
+.ptree.mini{height:auto;max-width:760px;margin:8px auto}
+
 /* formulas, calculator, best-in-slot */
 .formula{background:var(--slot-bg);border:2px solid var(--outline);border-left:4px solid var(--gold);padding:.5em .8em;margin:.6em 0;font-family:'Ari9500',monospace;font-size:14px;overflow-x:auto;white-space:pre-wrap;color:var(--text)}
 .calcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6em 1em;margin:1em 0}
