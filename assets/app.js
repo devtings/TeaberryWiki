@@ -92,12 +92,3 @@ if (heads.length >= 4 && !$('main .toc')) {
   const first = heads[0]; first.parentNode.insertBefore(d, first);
 }
 if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
-
-/* ---- page view counter ---- */
-(() => {
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
-  s.dataset.goatcounter = 'https://teaberrywiki.goatcounter.com/count';
-  document.body.append(s);
-})();
